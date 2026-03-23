@@ -236,6 +236,13 @@
 						}
 					},
 					{
+						"name": "health_check_command",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Health check command for CMD type."
+						}
+					},
+					{
 						"name": "health_check_enabled",
 						"bool": {
 							"computed_optional_required": "computed",
@@ -317,6 +324,13 @@
 						"int64": {
 							"computed_optional_required": "computed",
 							"description": "Health check timeout in seconds."
+						}
+					},
+					{
+						"name": "health_check_type",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Health check type: http or cmd."
 						}
 					},
 					{
@@ -579,6 +593,13 @@
 			"schema": {
 				"attributes": [
 					{
+						"name": "tag",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "Filter applications by tag name."
+						}
+					},
+					{
 						"name": "applications",
 						"set_nested": {
 							"computed_optional_required": "computed",
@@ -809,6 +830,13 @@
 										}
 									},
 									{
+										"name": "health_check_command",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "Health check command for CMD type."
+										}
+									},
+									{
 										"name": "health_check_enabled",
 										"bool": {
 											"computed_optional_required": "computed",
@@ -890,6 +918,13 @@
 										"int64": {
 											"computed_optional_required": "computed",
 											"description": "Health check timeout in seconds."
+										}
+									},
+									{
+										"name": "health_check_type",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "Health check type: http or cmd."
 										}
 									},
 									{
@@ -1337,53 +1372,6 @@
 						}
 					},
 					{
-						"name": "environments",
-						"list_nested": {
-							"computed_optional_required": "computed",
-							"nested_object": {
-								"attributes": [
-									{
-										"name": "created_at",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "description",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "id",
-										"int64": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "name",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "project_id",
-										"int64": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "updated_at",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									}
-								]
-							},
-							"description": "The environments of the project."
-						}
-					},
-					{
 						"name": "id",
 						"int64": {
 							"computed_optional_required": "computed"
@@ -1412,53 +1400,6 @@
 										"name": "description",
 										"string": {
 											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "environments",
-										"list_nested": {
-											"computed_optional_required": "computed",
-											"nested_object": {
-												"attributes": [
-													{
-														"name": "created_at",
-														"string": {
-															"computed_optional_required": "computed"
-														}
-													},
-													{
-														"name": "description",
-														"string": {
-															"computed_optional_required": "computed"
-														}
-													},
-													{
-														"name": "id",
-														"int64": {
-															"computed_optional_required": "computed"
-														}
-													},
-													{
-														"name": "name",
-														"string": {
-															"computed_optional_required": "computed"
-														}
-													},
-													{
-														"name": "project_id",
-														"int64": {
-															"computed_optional_required": "computed"
-														}
-													},
-													{
-														"name": "updated_at",
-														"string": {
-															"computed_optional_required": "computed"
-														}
-													}
-												]
-											},
-											"description": "The environments of the project."
 										}
 									},
 									{
@@ -1585,6 +1526,12 @@
 									}
 								},
 								{
+									"name": "deployment_queue_limit",
+									"int64": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
 									"name": "docker_cleanup_frequency",
 									"string": {
 										"computed_optional_required": "computed"
@@ -1688,6 +1635,12 @@
 								},
 								{
 									"name": "is_swarm_worker",
+									"bool": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "is_terminal_enabled",
 									"bool": {
 										"computed_optional_required": "computed"
 									}
@@ -2021,6 +1974,12 @@
 													}
 												},
 												{
+													"name": "deployment_queue_limit",
+													"int64": {
+														"computed_optional_required": "computed"
+													}
+												},
+												{
 													"name": "docker_cleanup_frequency",
 													"string": {
 														"computed_optional_required": "computed"
@@ -2124,6 +2083,12 @@
 												},
 												{
 													"name": "is_swarm_worker",
+													"bool": {
+														"computed_optional_required": "computed"
+													}
+												},
+												{
+													"name": "is_terminal_enabled",
 													"bool": {
 														"computed_optional_required": "computed"
 													}
@@ -2692,13 +2657,6 @@
 			"schema": {
 				"attributes": [
 					{
-						"name": "is_build_time",
-						"bool": {
-							"computed_optional_required": "computed_optional",
-							"description": "The flag to indicate if the environment variable is used in build time."
-						}
-					},
-					{
 						"name": "is_literal",
 						"bool": {
 							"computed_optional_required": "computed_optional",
@@ -3209,53 +3167,6 @@
 						}
 					},
 					{
-						"name": "environments",
-						"list_nested": {
-							"computed_optional_required": "computed",
-							"nested_object": {
-								"attributes": [
-									{
-										"name": "created_at",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "description",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "id",
-										"int64": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "name",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "project_id",
-										"int64": {
-											"computed_optional_required": "computed"
-										}
-									},
-									{
-										"name": "updated_at",
-										"string": {
-											"computed_optional_required": "computed"
-										}
-									}
-								]
-							},
-							"description": "The environments of the project."
-						}
-					},
-					{
 						"name": "id",
 						"int64": {
 							"computed_optional_required": "computed"
@@ -3403,6 +3314,12 @@
 									}
 								},
 								{
+									"name": "deployment_queue_limit",
+									"int64": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
 									"name": "docker_cleanup_frequency",
 									"string": {
 										"computed_optional_required": "computed"
@@ -3506,6 +3423,12 @@
 								},
 								{
 									"name": "is_swarm_worker",
+									"bool": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "is_terminal_enabled",
 									"bool": {
 										"computed_optional_required": "computed"
 									}
@@ -3633,13 +3556,6 @@
 			"name": "service_envs",
 			"schema": {
 				"attributes": [
-					{
-						"name": "is_build_time",
-						"bool": {
-							"computed_optional_required": "computed_optional",
-							"description": "The flag to indicate if the environment variable is used in build time."
-						}
-					},
 					{
 						"name": "is_literal",
 						"bool": {

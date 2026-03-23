@@ -181,6 +181,11 @@ func ApplicationsDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Git repository URL.",
 							MarkdownDescription: "Git repository URL.",
 						},
+						"health_check_command": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Health check command for CMD type.",
+							MarkdownDescription: "Health check command for CMD type.",
+						},
 						"health_check_enabled": schema.BoolAttribute{
 							Computed:            true,
 							Description:         "Health check enabled.",
@@ -240,6 +245,11 @@ func ApplicationsDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Health check timeout in seconds.",
 							MarkdownDescription: "Health check timeout in seconds.",
+						},
+						"health_check_type": schema.StringAttribute{
+							Computed:            true,
+							Description:         "Health check type: http or cmd.",
+							MarkdownDescription: "Health check type: http or cmd.",
 						},
 						"http_basic_auth_password": schema.StringAttribute{
 							Computed:            true,
@@ -435,12 +445,19 @@ func ApplicationsDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 				Computed: true,
 			},
+			"tag": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Filter applications by tag name.",
+				MarkdownDescription: "Filter applications by tag name.",
+			},
 		},
 	}
 }
 
 type ApplicationsModel struct {
-	Applications types.Set `tfsdk:"applications"`
+	Applications types.Set    `tfsdk:"applications"`
+	Tag          types.String `tfsdk:"tag"`
 }
 
 var _ basetypes.ObjectTypable = ApplicationsType{}
@@ -1044,6 +1061,24 @@ func (t ApplicationsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`git_repository expected to be basetypes.StringValue, was: %T`, gitRepositoryAttribute))
 	}
 
+	healthCheckCommandAttribute, ok := attributes["health_check_command"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`health_check_command is missing from object`)
+
+		return nil, diags
+	}
+
+	healthCheckCommandVal, ok := healthCheckCommandAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`health_check_command expected to be basetypes.StringValue, was: %T`, healthCheckCommandAttribute))
+	}
+
 	healthCheckEnabledAttribute, ok := attributes["health_check_enabled"]
 
 	if !ok {
@@ -1258,6 +1293,24 @@ func (t ApplicationsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`health_check_timeout expected to be basetypes.Int64Value, was: %T`, healthCheckTimeoutAttribute))
+	}
+
+	healthCheckTypeAttribute, ok := attributes["health_check_type"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`health_check_type is missing from object`)
+
+		return nil, diags
+	}
+
+	healthCheckTypeVal, ok := healthCheckTypeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`health_check_type expected to be basetypes.StringValue, was: %T`, healthCheckTypeAttribute))
 	}
 
 	httpBasicAuthPasswordAttribute, ok := attributes["http_basic_auth_password"]
@@ -1963,6 +2016,7 @@ func (t ApplicationsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		GitCommitSha:                    gitCommitShaVal,
 		GitFullUrl:                      gitFullUrlVal,
 		GitRepository:                   gitRepositoryVal,
+		HealthCheckCommand:              healthCheckCommandVal,
 		HealthCheckEnabled:              healthCheckEnabledVal,
 		HealthCheckHost:                 healthCheckHostVal,
 		HealthCheckInterval:             healthCheckIntervalVal,
@@ -1975,6 +2029,7 @@ func (t ApplicationsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		HealthCheckScheme:               healthCheckSchemeVal,
 		HealthCheckStartPeriod:          healthCheckStartPeriodVal,
 		HealthCheckTimeout:              healthCheckTimeoutVal,
+		HealthCheckType:                 healthCheckTypeVal,
 		HttpBasicAuthPassword:           httpBasicAuthPasswordVal,
 		HttpBasicAuthUsername:           httpBasicAuthUsernameVal,
 		Id:                              idVal,
@@ -2655,6 +2710,24 @@ func NewApplicationsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`git_repository expected to be basetypes.StringValue, was: %T`, gitRepositoryAttribute))
 	}
 
+	healthCheckCommandAttribute, ok := attributes["health_check_command"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`health_check_command is missing from object`)
+
+		return NewApplicationsValueUnknown(), diags
+	}
+
+	healthCheckCommandVal, ok := healthCheckCommandAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`health_check_command expected to be basetypes.StringValue, was: %T`, healthCheckCommandAttribute))
+	}
+
 	healthCheckEnabledAttribute, ok := attributes["health_check_enabled"]
 
 	if !ok {
@@ -2869,6 +2942,24 @@ func NewApplicationsValue(attributeTypes map[string]attr.Type, attributes map[st
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`health_check_timeout expected to be basetypes.Int64Value, was: %T`, healthCheckTimeoutAttribute))
+	}
+
+	healthCheckTypeAttribute, ok := attributes["health_check_type"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`health_check_type is missing from object`)
+
+		return NewApplicationsValueUnknown(), diags
+	}
+
+	healthCheckTypeVal, ok := healthCheckTypeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`health_check_type expected to be basetypes.StringValue, was: %T`, healthCheckTypeAttribute))
 	}
 
 	httpBasicAuthPasswordAttribute, ok := attributes["http_basic_auth_password"]
@@ -3574,6 +3665,7 @@ func NewApplicationsValue(attributeTypes map[string]attr.Type, attributes map[st
 		GitCommitSha:                    gitCommitShaVal,
 		GitFullUrl:                      gitFullUrlVal,
 		GitRepository:                   gitRepositoryVal,
+		HealthCheckCommand:              healthCheckCommandVal,
 		HealthCheckEnabled:              healthCheckEnabledVal,
 		HealthCheckHost:                 healthCheckHostVal,
 		HealthCheckInterval:             healthCheckIntervalVal,
@@ -3586,6 +3678,7 @@ func NewApplicationsValue(attributeTypes map[string]attr.Type, attributes map[st
 		HealthCheckScheme:               healthCheckSchemeVal,
 		HealthCheckStartPeriod:          healthCheckStartPeriodVal,
 		HealthCheckTimeout:              healthCheckTimeoutVal,
+		HealthCheckType:                 healthCheckTypeVal,
 		HttpBasicAuthPassword:           httpBasicAuthPasswordVal,
 		HttpBasicAuthUsername:           httpBasicAuthUsernameVal,
 		Id:                              idVal,
@@ -3727,6 +3820,7 @@ type ApplicationsValue struct {
 	GitCommitSha                    basetypes.StringValue `tfsdk:"git_commit_sha"`
 	GitFullUrl                      basetypes.StringValue `tfsdk:"git_full_url"`
 	GitRepository                   basetypes.StringValue `tfsdk:"git_repository"`
+	HealthCheckCommand              basetypes.StringValue `tfsdk:"health_check_command"`
 	HealthCheckEnabled              basetypes.BoolValue   `tfsdk:"health_check_enabled"`
 	HealthCheckHost                 basetypes.StringValue `tfsdk:"health_check_host"`
 	HealthCheckInterval             basetypes.Int64Value  `tfsdk:"health_check_interval"`
@@ -3739,6 +3833,7 @@ type ApplicationsValue struct {
 	HealthCheckScheme               basetypes.StringValue `tfsdk:"health_check_scheme"`
 	HealthCheckStartPeriod          basetypes.Int64Value  `tfsdk:"health_check_start_period"`
 	HealthCheckTimeout              basetypes.Int64Value  `tfsdk:"health_check_timeout"`
+	HealthCheckType                 basetypes.StringValue `tfsdk:"health_check_type"`
 	HttpBasicAuthPassword           basetypes.StringValue `tfsdk:"http_basic_auth_password"`
 	HttpBasicAuthUsername           basetypes.StringValue `tfsdk:"http_basic_auth_username"`
 	Id                              basetypes.Int64Value  `tfsdk:"id"`
@@ -3780,7 +3875,7 @@ type ApplicationsValue struct {
 }
 
 func (v ApplicationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 81)
+	attrTypes := make(map[string]tftypes.Type, 83)
 
 	var val tftypes.Value
 	var err error
@@ -3817,6 +3912,7 @@ func (v ApplicationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["git_commit_sha"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["git_full_url"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["git_repository"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["health_check_command"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["health_check_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["health_check_host"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["health_check_interval"] = basetypes.Int64Type{}.TerraformType(ctx)
@@ -3829,6 +3925,7 @@ func (v ApplicationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["health_check_scheme"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["health_check_start_period"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["health_check_timeout"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["health_check_type"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["http_basic_auth_password"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["http_basic_auth_username"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["id"] = basetypes.Int64Type{}.TerraformType(ctx)
@@ -3871,7 +3968,7 @@ func (v ApplicationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 81)
+		vals := make(map[string]tftypes.Value, 83)
 
 		val, err = v.BaseDirectory.ToTerraformValue(ctx)
 
@@ -4129,6 +4226,14 @@ func (v ApplicationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 		vals["git_repository"] = val
 
+		val, err = v.HealthCheckCommand.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["health_check_command"] = val
+
 		val, err = v.HealthCheckEnabled.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -4224,6 +4329,14 @@ func (v ApplicationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["health_check_timeout"] = val
+
+		val, err = v.HealthCheckType.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["health_check_type"] = val
 
 		val, err = v.HttpBasicAuthPassword.ToTerraformValue(ctx)
 
@@ -4583,6 +4696,7 @@ func (v ApplicationsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"git_commit_sha":                      basetypes.StringType{},
 		"git_full_url":                        basetypes.StringType{},
 		"git_repository":                      basetypes.StringType{},
+		"health_check_command":                basetypes.StringType{},
 		"health_check_enabled":                basetypes.BoolType{},
 		"health_check_host":                   basetypes.StringType{},
 		"health_check_interval":               basetypes.Int64Type{},
@@ -4595,6 +4709,7 @@ func (v ApplicationsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"health_check_scheme":                 basetypes.StringType{},
 		"health_check_start_period":           basetypes.Int64Type{},
 		"health_check_timeout":                basetypes.Int64Type{},
+		"health_check_type":                   basetypes.StringType{},
 		"http_basic_auth_password":            basetypes.StringType{},
 		"http_basic_auth_username":            basetypes.StringType{},
 		"id":                                  basetypes.Int64Type{},
@@ -4677,6 +4792,7 @@ func (v ApplicationsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"git_commit_sha":                      v.GitCommitSha,
 			"git_full_url":                        v.GitFullUrl,
 			"git_repository":                      v.GitRepository,
+			"health_check_command":                v.HealthCheckCommand,
 			"health_check_enabled":                v.HealthCheckEnabled,
 			"health_check_host":                   v.HealthCheckHost,
 			"health_check_interval":               v.HealthCheckInterval,
@@ -4689,6 +4805,7 @@ func (v ApplicationsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"health_check_scheme":                 v.HealthCheckScheme,
 			"health_check_start_period":           v.HealthCheckStartPeriod,
 			"health_check_timeout":                v.HealthCheckTimeout,
+			"health_check_type":                   v.HealthCheckType,
 			"http_basic_auth_password":            v.HttpBasicAuthPassword,
 			"http_basic_auth_username":            v.HttpBasicAuthUsername,
 			"id":                                  v.Id,
@@ -4874,6 +4991,10 @@ func (v ApplicationsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.HealthCheckCommand.Equal(other.HealthCheckCommand) {
+		return false
+	}
+
 	if !v.HealthCheckEnabled.Equal(other.HealthCheckEnabled) {
 		return false
 	}
@@ -4919,6 +5040,10 @@ func (v ApplicationsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.HealthCheckTimeout.Equal(other.HealthCheckTimeout) {
+		return false
+	}
+
+	if !v.HealthCheckType.Equal(other.HealthCheckType) {
 		return false
 	}
 
@@ -5115,6 +5240,7 @@ func (v ApplicationsValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		"git_commit_sha":                      basetypes.StringType{},
 		"git_full_url":                        basetypes.StringType{},
 		"git_repository":                      basetypes.StringType{},
+		"health_check_command":                basetypes.StringType{},
 		"health_check_enabled":                basetypes.BoolType{},
 		"health_check_host":                   basetypes.StringType{},
 		"health_check_interval":               basetypes.Int64Type{},
@@ -5127,6 +5253,7 @@ func (v ApplicationsValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		"health_check_scheme":                 basetypes.StringType{},
 		"health_check_start_period":           basetypes.Int64Type{},
 		"health_check_timeout":                basetypes.Int64Type{},
+		"health_check_type":                   basetypes.StringType{},
 		"http_basic_auth_password":            basetypes.StringType{},
 		"http_basic_auth_username":            basetypes.StringType{},
 		"id":                                  basetypes.Int64Type{},
