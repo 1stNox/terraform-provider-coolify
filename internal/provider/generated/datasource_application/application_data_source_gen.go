@@ -172,6 +172,11 @@ func ApplicationDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Git repository URL.",
 				MarkdownDescription: "Git repository URL.",
 			},
+			"health_check_command": schema.StringAttribute{
+				Computed:            true,
+				Description:         "Health check command for CMD type.",
+				MarkdownDescription: "Health check command for CMD type.",
+			},
 			"health_check_enabled": schema.BoolAttribute{
 				Computed:            true,
 				Description:         "Health check enabled.",
@@ -231,6 +236,11 @@ func ApplicationDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Health check timeout in seconds.",
 				MarkdownDescription: "Health check timeout in seconds.",
+			},
+			"health_check_type": schema.StringAttribute{
+				Computed:            true,
+				Description:         "Health check type: http or cmd.",
+				MarkdownDescription: "Health check type: http or cmd.",
 			},
 			"http_basic_auth_password": schema.StringAttribute{
 				Computed:            true,
@@ -454,6 +464,7 @@ type ApplicationModel struct {
 	GitCommitSha                    types.String `tfsdk:"git_commit_sha"`
 	GitFullUrl                      types.String `tfsdk:"git_full_url"`
 	GitRepository                   types.String `tfsdk:"git_repository"`
+	HealthCheckCommand              types.String `tfsdk:"health_check_command"`
 	HealthCheckEnabled              types.Bool   `tfsdk:"health_check_enabled"`
 	HealthCheckHost                 types.String `tfsdk:"health_check_host"`
 	HealthCheckInterval             types.Int64  `tfsdk:"health_check_interval"`
@@ -466,6 +477,7 @@ type ApplicationModel struct {
 	HealthCheckScheme               types.String `tfsdk:"health_check_scheme"`
 	HealthCheckStartPeriod          types.Int64  `tfsdk:"health_check_start_period"`
 	HealthCheckTimeout              types.Int64  `tfsdk:"health_check_timeout"`
+	HealthCheckType                 types.String `tfsdk:"health_check_type"`
 	HttpBasicAuthPassword           types.String `tfsdk:"http_basic_auth_password"`
 	HttpBasicAuthUsername           types.String `tfsdk:"http_basic_auth_username"`
 	Id                              types.Int64  `tfsdk:"id"`
